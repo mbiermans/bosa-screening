@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up 3 — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#15181d; --muted:#6b7280; --line:#e6e8ec; --accent:#3b5bdb; --accent-soft:#edf1ff; --good:#2b8a3e; --warn:#e8590c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Manrope, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  .layout { display:grid; grid-template-columns:220px 1fr; min-height:100vh; }
+  nav { background:var(--card); border-right:1px solid var(--line); padding:24px 16px; }
+  nav .logo { font-weight:800; font-size:17px; padding:0 10px 24px; }
+  nav .logo span { color:var(--accent); }
+  nav a { display:block; padding:9px 10px; border-radius:8px; color:var(--muted); text-decoration:none; font-weight:600; font-size:14px; margin-bottom:2px; }
+  nav a.on { background:var(--accent-soft); color:var(--accent); }
+  main { padding:32px 40px; max-width:1100px; }
+  h1 { font-size:26px; margin:0 0 4px; font-weight:800; }
+  .sub { color:var(--muted); margin:0 0 26px; }
+  .modes { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+  .mode { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+  .mode.hero { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .mode h3 { margin:0; font-size:17px; }
+  .mode p { margin:0; font-size:14px; color:var(--muted); line-height:1.45; flex:1; }
+  .mode.hero p { color:rgba(255,255,255,.8); }
+  .mode button { align-self:flex-start; font:inherit; font-weight:700; font-size:14px; border:0; border-radius:8px; padding:9px 16px; background:var(--accent-soft); color:var(--accent); cursor:pointer; }
+  .mode.hero button { background:#fff; }
+  .mode .fig { color:currentColor; opacity:.9; }
+  .row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  .stat .k { font-size:13px; color:var(--muted); font-weight:600; }
+  .stat .v { font-size:30px; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .stat .d { font-size:13px; color:var(--good); font-weight:600; }
+  .two { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+  .panel h2 { font-size:15px; margin:0 0 16px; }
+  .bars { display:flex; align-items:flex-end; gap:12px; height:150px; border-bottom:1px solid var(--line); padding-bottom:0; }
+  .bars div { flex:1; background:var(--accent); border-radius:4px 4px 0 0; position:relative; opacity:.85; }
+  .bars div:last-child { opacity:1; }
+  .bars div span { position:absolute; top:-20px; left:0; right:0; text-align:center; font-size:12px; font-weight:700; color:var(--ink); }
+  .xl { display:flex; gap:12px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .xl span { flex:1; text-align:center; }
+  .skill { margin-bottom:14px; }
+  .skill .t { display:flex; justify-content:space-between; font-size:14px; font-weight:600; margin-bottom:6px; }
+  .skill .t em { font-style:normal; color:var(--muted); font-weight:500; }
+  .track { height:8px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .track i { display:block; height:100%; background:var(--accent); border-radius:99px; }
+  .track i.low { background:var(--warn); }
+  .hint { font-size:13px; color:var(--muted); margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <div class="logo">Abstract<span>Oefen</span></div>
+    <a href="#" class="on">Overzicht</a>
+    <a href="#">Snelle oefening</a>
+    <a href="#">Examensimulatie</a>
+    <a href="#">Per regeltype</a>
+    <a href="#">Geschiedenis</a>
+    <a href="#">Uitleg & tips</a>
+  </nav>
+  <main>
+    <h1>Goedemiddag 👋</h1>
+    <p class="sub">Nog 12 dagen tot de screening. Je hebt deze week 4 sessies gedaan.</p>
+
+    <div class="modes">
+      <div class="mode hero"><div id="f1"></div><h3>Examensimulatie</h3><p>20 vragen, 20 minuten, geen feedback tussendoor. Zo dicht mogelijk bij de echte proef.</p><button>Start simulatie</button></div>
+      <div class="mode"><div id="f2"></div><h3>Snelle oefening</h3><p>10 vragen met uitleg na elk antwoord. Ideaal voor tussendoor.</p><button>Start</button></div>
+      <div class="mode"><div id="f3"></div><h3>Train je zwakke punt</h3><p>Gericht oefenen op <b>Aantallen &amp; tellen</b>, je laagste score.</p><button>Oefen</button></div>
+    </div>
+
+    <div class="row">
+      <div class="stat"><div class="k">Score laatste simulatie</div><div class="v">15/20</div><div class="d">▲ +3 t.o.v. vorige</div></div>
+      <div class="stat"><div class="k">Gem. tijd per vraag</div><div class="v">52s</div><div class="d">▲ 9s sneller</div></div>
+      <div class="stat"><div class="k">Vragen opgelost</div><div class="v">184</div><div class="d">deze maand</div></div>
+      <div class="stat"><div class="k">Reeks</div><div class="v">5 dagen</div><div class="d">op rij geoefend</div></div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <h2>Score per examensimulatie</h2>
+        <div class="bars">
+          <div style="height:45%"><span>9</span></div>
+          <div style="height:55%"><span>11</span></div>
+          <div style="height:50%"><span>10</span></div>
+          <div style="height:60%"><span>12</span></div>
+          <div style="height:75%"><span>15</span></div>
+        </div>
+        <div class="xl"><span>14 okt</span><span>20 okt</span><span>25 okt</span><span>30 okt</span><span>4 nov</span></div>
+      </div>
+      <div class="panel">
+        <h2>Per regeltype</h2>
+        <div class="skill"><div class="t">Rotatie <em>88%</em></div><div class="track"><i style="width:88%"></i></div></div>
+        <div class="skill"><div class="t">Positie / verschuiving <em>81%</em></div><div class="track"><i style="width:81%"></i></div></div>
+        <div class="skill"><div class="t">Afwisseling <em>74%</em></div><div class="track"><i style="width:74%"></i></div></div>
+        <div class="skill"><div class="t">Matrix (3×3) <em>63%</em></div><div class="track"><i style="width:63%"></i></div></div>
+        <div class="skill"><div class="t">Aantallen &amp; tellen <em>48%</em></div><div class="track"><i class="low" style="width:48%"></i></div></div>
+        <p class="hint">Alles wordt lokaal in je browser bewaard.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="common.js"></script>
+<script>
+  f1.innerHTML = fig(SERIES[0], 44); f2.innerHTML = fig(SERIES[1], 44); f3.innerHTML = fig(SERIES[2], 44);
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up 2 — Oefenen met uitleg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f6f1e7; --paper:#fffdf8; --ink:#2b2620; --muted:#7a6f61; --line:#e4dccd; --good:#2f7d4f; --good-soft:#e5f2e9; --bad:#b4442f; --hl:#d9822b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter, system-ui, sans-serif; }
+  .wrap { max-width:880px; margin:40px auto; padding:0 20px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:18px; }
+  .top h1 { font-family:Fraunces, Georgia, serif; font-weight:600; font-size:30px; margin:0; }
+  .top span { color:var(--muted); font-size:14px; }
+  .paper { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:32px 36px; box-shadow:0 1px 0 var(--line), 0 18px 40px -28px rgba(60,40,10,.25); }
+  .q { font-family:Fraunces, Georgia, serif; font-size:20px; margin:0 0 20px; }
+  .series { display:flex; gap:14px; justify-content:center; align-items:flex-end; }
+  .cell { text-align:center; font-size:12px; color:var(--muted); }
+  .cell .fig { color:var(--ink); display:block; margin-bottom:6px; }
+  .cell.answer .fig { color:var(--good); }
+  .options { display:flex; gap:14px; justify-content:center; margin-top:28px; }
+  .opt { border:2px solid var(--line); border-radius:12px; padding:10px; text-align:center; background:#fff; font-weight:600; font-size:14px; position:relative; }
+  .opt .fig { color:var(--ink); display:block; margin-bottom:4px; }
+  .opt.right { border-color:var(--good); background:var(--good-soft); }
+  .opt.right::after { content:"✓"; position:absolute; top:-10px; right:-10px; background:var(--good); color:#fff; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:13px; }
+  .opt.dim { opacity:.45; }
+  .feedback { margin-top:30px; border-top:1px dashed var(--line); padding-top:24px; }
+  .verdict { display:flex; align-items:center; gap:12px; font-family:Fraunces, Georgia, serif; font-size:22px; color:var(--good); margin:0 0 6px; }
+  .meta { color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .rules { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  .rules li { display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start; background:#fbf7ee; border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:15px; line-height:1.5; }
+  .rules b { color:var(--hl); }
+  .num { width:28px; height:28px; border-radius:50%; background:var(--ink); color:var(--paper); display:grid; place-items:center; font-size:13px; font-weight:600; }
+  .tip { margin-top:18px; font-size:14px; color:var(--muted); background:transparent; border-left:3px solid var(--hl); padding:4px 0 4px 14px; }
+  .bottom { display:flex; justify-content:space-between; align-items:center; margin-top:26px; }
+  .chips span { display:inline-block; font-size:12px; padding:4px 10px; border-radius:99px; background:#efe7d8; margin-right:6px; color:var(--muted); }
+  button { font:inherit; font-weight:600; font-size:15px; background:var(--ink); color:var(--paper); border:0; padding:12px 22px; border-radius:10px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Oefenen met uitleg</h1><span>Vraag 4 · sessie van 10 · 3 juist</span></div>
+  <div class="paper">
+    <p class="q">Welke figuur volgt logisch in de reeks?</p>
+    <div class="series" id="series"></div>
+    <div class="options" id="options"></div>
+
+    <div class="feedback">
+      <p class="verdict">✓ Juist — antwoord B</p>
+      <p class="meta">Je antwoordde in 38 seconden. Richttijd voor deze vraag: 45 seconden.</p>
+      <ul class="rules">
+        <li><span class="num">1</span><div>Het <b>bolletje</b> schuift telkens <b>één hoek kloksgewijs</b> op: linksboven → rechtsboven → rechtsonder → linksonder → … dus nu <b>rechtsboven</b>.</div></li>
+        <li><span class="num">2</span><div>De <b>pijl</b> draait telkens <b>45° met de klok mee</b>. Na 180° komt dus 225° (wijst naar linksonder).</div></li>
+        <li><span class="num">3</span><div>Het bolletje <b>wisselt</b> tussen <b>vol en leeg</b>. Figuur 5 was vol, dus het antwoord is leeg.</div></li>
+      </ul>
+      <p class="tip"><b>Strategie:</b> volg één element tegelijk. Schrap antwoorden die regel 1 schenden (C, E), daarna regel 2 (A), daarna regel 3 (D).</p>
+    </div>
+
+    <div class="bottom">
+      <div class="chips"><span>Positie</span><span>Rotatie</span><span>Afwisseling</span></div>
+      <button>Volgende vraag →</button>
+    </div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+  document.getElementById('series').innerHTML =
+    SERIES.map((s, i) => `<div class="cell">${fig(s, 88)}${i + 1}</div>`).join('') +
+    `<div class="cell answer">${fig(OPTIONS[CORRECT], 88)}6</div>`;
+  document.getElementById('options').innerHTML = OPTIONS.map((o, i) =>
+    `<div class="opt ${i === CORRECT ? 'right' : 'dim'}">${fig(o, 72)}${LETTERS[i]}</div>`).join('');
+</script>
+</body>
+</html>

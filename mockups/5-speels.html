@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up 5 — Speels met levels</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fff7ef; --ink:#2d1e3e; --muted:#8a7a99; --purple:#7048e8; --purple-d:#5235b8; --pink:#f06595; --yellow:#fcc419; --green:#37b24d; --green-d:#2b8a3e; --card:#fff; --line:#efe3f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Nunito, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  .top { display:flex; align-items:center; gap:22px; padding:16px 28px; max-width:1000px; margin:0 auto; }
+  .xp { flex:1; }
+  .xp .lbl { display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-bottom:6px; }
+  .xp .lbl span { color:var(--muted); font-weight:700; }
+  .xp .bar { height:16px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .xp .bar i { display:block; height:100%; width:68%; background:linear-gradient(90deg, var(--purple), var(--pink)); border-radius:99px; }
+  .pill { font-weight:900; font-size:16px; background:var(--card); border:2px solid var(--line); border-radius:99px; padding:6px 14px; white-space:nowrap; }
+  .levels { display:flex; justify-content:center; gap:10px; margin:6px 0 18px; }
+  .lv { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:14px; background:var(--line); color:var(--muted); }
+  .lv.done { background:var(--green); color:#fff; }
+  .lv.now { background:var(--purple); color:#fff; box-shadow:0 0 0 5px rgba(112,72,232,.2); transform:scale(1.12); }
+  .card { max-width:900px; margin:0 auto; background:var(--card); border-radius:26px; padding:28px 32px 30px; box-shadow:0 6px 0 var(--line); border:2px solid var(--line); }
+  .tag { display:inline-block; background:#f3f0ff; color:var(--purple); font-weight:800; font-size:13px; padding:5px 12px; border-radius:99px; }
+  h2 { font-size:24px; font-weight:900; margin:12px 0 20px; }
+  .series { display:flex; gap:12px; justify-content:center; background:#faf7ff; border-radius:18px; padding:18px; }
+  .series .fig { color:var(--ink); background:#fff; border-radius:8px; }
+  .series .unknown { color:var(--purple); }
+  .options { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:22px; }
+  .opt { background:#fff; border:2px solid var(--line); border-bottom-width:5px; border-radius:18px; padding:12px 8px 8px; text-align:center; font-weight:900; cursor:pointer; }
+  .opt .fig { color:var(--ink); display:block; margin:0 auto 4px; }
+  .opt.sel { border-color:var(--purple); background:#f3f0ff; color:var(--purple); }
+  .cta { display:flex; justify-content:space-between; align-items:center; margin-top:24px; }
+  .powerups button { font:inherit; font-weight:800; font-size:14px; background:#fff; border:2px solid var(--line); border-radius:14px; padding:9px 14px; margin-right:8px; cursor:pointer; color:var(--ink); }
+  .go { font:inherit; font-weight:900; font-size:17px; letter-spacing:.5px; background:var(--green); color:#fff; border:0; border-bottom:5px solid var(--green-d); border-radius:16px; padding:14px 36px; cursor:pointer; text-transform:uppercase; }
+  .combo { text-align:center; margin-top:18px; font-weight:800; color:var(--pink); }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="pill">🔥 5</div>
+  <div class="xp"><div class="lbl">Level 4 · Draaiers <span>340 / 500 XP</span></div><div class="bar"><i></i></div></div>
+  <div class="pill">💎 120</div>
+  <div class="pill">❤️❤️❤️</div>
+</div>
+<div class="levels">
+  <div class="lv done">1</div><div class="lv done">2</div><div class="lv done">3</div><div class="lv now">4</div><div class="lv">5</div><div class="lv">6</div><div class="lv">🏆</div>
+</div>
+<div class="card">
+  <span class="tag">Vraag 3 van 8 · Rotatie + positie</span>
+  <h2>Welke figuur komt op het vraagteken?</h2>
+  <div class="series" id="series"></div>
+  <div class="options" id="options"></div>
+  <div class="cta">
+    <div class="powerups"><button>💡 Hint (−20 💎)</button><button>✂️ Schrap 2</button></div>
+    <button class="go">Controleer</button>
+  </div>
+  <div class="combo">Combo ×3 — nog één juist voor dubbele XP!</div>
+</div>
+<script src="common.js"></script>
+<script>
+  document.getElementById('series').innerHTML = SERIES.map(s => fig(s, 90)).join('') + unknown(90);
+  const opts = document.getElementById('options');
+  let sel = 1;
+  const render = () => opts.innerHTML = OPTIONS.map((o, i) =>
+    `<div class="opt ${i === sel ? 'sel' : ''}" data-i="${i}">${fig(o, 80)}${LETTERS[i]}</div>`).join('');
+  render();
+  opts.onclick = e => { const el = e.target.closest('.opt'); if (el) { sel = +el.dataset.i; render(); } };
+</script>
+</body>
+</html>
