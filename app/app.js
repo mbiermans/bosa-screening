@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  const { Puzzles, Knoppen } = window;
+  const { Puzzles, Knoppen, Domino } = window;
   const { figSvg, unknownSvg } = Puzzles;
   // Categorieën worden met hun Nederlandse naam bewaard in de geschiedenis; CAT_FR vertaalt ze.
-  const CATEGORIES = [...Puzzles.CATEGORIES, ...Knoppen.CATEGORIES];
+  const CATEGORIES = [...Puzzles.CATEGORIES, ...Knoppen.CATEGORIES, ...Domino.CATEGORIES];
   const CAT_FR = {
     'Positie': 'Position', 'Vol / leeg': 'Plein / vide', 'Rotatie': 'Rotation', 'Volgorde van vormen': 'Ordre des formes',
     'Kleur': 'Couleur', 'Aantal': 'Nombre', 'Lijnen': 'Lignes', 'Grootte': 'Taille',
-    'Knoppen met figuren': 'Boutons avec figures', 'Knoppen met letters': 'Boutons avec lettres',
+    'Knoppen met figuren': 'Boutons avec figures', 'Knoppen met letters': 'Boutons avec lettres', 'Domino’s': 'Dominos',
   };
   const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -24,17 +24,19 @@
         hard: 'Reeksen met drie tot vier regels, meer knoppen tegelijk.',
         mixed: 'Elke vraag een willekeurig niveau.',
       },
-      kinds: { mixed: 'Alles door elkaar', series: 'Reeksen', buttons: 'Knoppen: figuren', letters: 'Knoppen: letters' },
+      kinds: { mixed: 'Alles door elkaar', series: 'Reeksen', buttons: 'Knoppen: figuren', letters: 'Knoppen: letters', dominoes: 'Domino’s' },
       kindInfo: {
         mixed: 'Reeksen en knoppenvragen door elkaar, zoals in de officiële demo.',
         series: 'Welke figuur komt op de plaats van het vraagteken?',
         buttons: 'Elke knop van de paddenstoel doet iets met de figuur. Leid af wat, en pas het toe.',
         letters: 'Elke knop doet iets met de letters. Leid af wat, en pas het toe.',
+        dominoes: 'Oudere variant (volgens kandidaten vooral niveau A): een domino werkt op een grote en een kleine figuur.',
       },
       titles: {
         series: 'Welke figuur past op de plaats van het vraagteken?',
         buttons: 'Welke figuur past op de plaats van het vraagteken?',
         letters: 'Welke lettercombinatie past op de plaats van het vraagteken?',
+        dominoes: 'Welke figuur past op de plaats van het vraagteken?',
       },
       intro: 'Twee soorten vragen, naar het voorbeeld van de officiële demo op werkenvoor.be: <b>reeksen</b> (welke figuur volgt?) ' +
         'en <b>knoppen</b> (wat doet elke knop van de paddenstoel met een figuur of met letters?). ' +
@@ -60,6 +62,7 @@
       stop: 'stoppen',
       timeLeft: t => `nog ${t}`,
       buttonsLead: 'Een zwarte knop is ingedrukt. Elke knop voert altijd dezelfde bewerking uit.',
+      dominoLead: 'De ene helft van de domino werkt op de grote figuur, de andere op de kleine. Elk aantal ogen staat voor een vaste bewerking; een lege helft doet niets.',
       base: 'basis', end: 'eind',
       right: l => `✓ Juist — antwoord ${l}`,
       timeUp: l => `⏱ De tijd is om — het juiste antwoord is ${l}`,
@@ -101,17 +104,19 @@
         hard: 'Séries avec trois à quatre règles, plus de boutons à la fois.',
         mixed: 'Chaque question a un niveau aléatoire.',
       },
-      kinds: { mixed: 'Tout mélangé', series: 'Séries', buttons: 'Boutons : figures', letters: 'Boutons : lettres' },
+      kinds: { mixed: 'Tout mélangé', series: 'Séries', buttons: 'Boutons : figures', letters: 'Boutons : lettres', dominoes: 'Dominos' },
       kindInfo: {
         mixed: 'Séries et questions à boutons mélangées, comme dans la démo officielle.',
         series: 'Quelle figure vient à la place du point d’interrogation ?',
         buttons: 'Chaque bouton du champignon modifie la figure. Déduisez comment, puis appliquez-le.',
         letters: 'Chaque bouton modifie les lettres. Déduisez comment, puis appliquez-le.',
+        dominoes: 'Variante plus ancienne (surtout niveau A selon des candidats) : un domino agit sur une grande et une petite figure.',
       },
       titles: {
         series: 'Quelle figure vient à la place du point d’interrogation ?',
         buttons: 'Quelle figure vient à la place du point d’interrogation ?',
         letters: 'Quelle combinaison de lettres vient à la place du point d’interrogation ?',
+        dominoes: 'Quelle figure vient à la place du point d’interrogation ?',
       },
       intro: 'Deux types de questions, sur le modèle de la démo officielle de travaillerpour.be : les <b>séries</b> (quelle figure suit ?) ' +
         'et les <b>boutons</b> (que fait chaque bouton du champignon avec une figure ou des lettres ?). ' +
@@ -137,6 +142,7 @@
       stop: 'arrêter',
       timeLeft: t => `encore ${t}`,
       buttonsLead: 'Un bouton noir est enfoncé. Chaque bouton effectue toujours la même opération.',
+      dominoLead: 'Une moitié du domino agit sur la grande figure, l’autre sur la petite. Chaque nombre de points correspond à une opération fixe ; une moitié vide ne fait rien.',
       base: 'base', end: 'fin',
       right: l => `✓ Correct — réponse ${l}`,
       timeUp: l => `⏱ Le temps est écoulé — la bonne réponse est ${l}`,
@@ -203,8 +209,11 @@
   const elapsed = q => (Date.now() - q.shownAt) / 1000;
 
   function makeQuestion(kind, level) {
-    const k = kind === 'mixed' ? (Math.random() < 0.45 ? 'series' : Math.random() < 0.75 ? 'buttons' : 'letters') : kind;
-    return k === 'series' ? Puzzles.generate(level) : Knoppen.generate(k, level);
+    const r = Math.random();
+    const k = kind === 'mixed' ? (r < 0.4 ? 'series' : r < 0.7 ? 'buttons' : r < 0.85 ? 'letters' : 'dominoes') : kind;
+    if (k === 'series') return Puzzles.generate(level);
+    if (k === 'dominoes') return Domino.generate(level);
+    return Knoppen.generate(k, level);
   }
 
   // ---------- Taal ----------
@@ -356,7 +365,13 @@
     </div>`;
   }
 
-  const drawItem = (q, f, size) => (q.kind === 'series' ? figSvg(f, size) : Knoppen.draw(q.kind, f, size));
+  const drawItem = (q, f, size) => {
+    if (q.kind === 'series') return figSvg(f, size);
+    if (q.kind === 'dominoes') return Domino.draw(f, size);
+    return Knoppen.draw(q.kind, f, size);
+  };
+  // Het symbool tussen basis en eind: een paddenstoel met knoppen of een domino.
+  const symbol = (q, row) => (q.kind === 'dominoes' ? Domino.dominoSvg(row.domino) : Knoppen.mushroomSvg(row.buttons));
 
   function stem(q, done) {
     if (q.kind === 'series') {
@@ -364,14 +379,14 @@
       const last = done ? `<div class="cell answer">${figSvg(q.answer)}${n}</div>` : `<div class="cell">${unknownSvg()}${n}</div>`;
       return `<div class="series">${q.series.map((f, i) => `<div class="cell">${figSvg(f)}${i + 1}</div>`).join('')}${last}</div>`;
     }
-    const row = (num, base, buttons, end) =>
-      `<span class="rownum">${num}</span><div>${drawItem(q, base, 64)}</div><div>${Knoppen.mushroomSvg(buttons)}</div><div>${end}</div>`;
+    const row = (num, r, end) =>
+      `<span class="rownum">${num}</span><div>${drawItem(q, r.base, 64)}</div><div>${symbol(q, r)}</div><div>${end}</div>`;
     const ending = done ? `<div class="answer">${drawItem(q, q.answer, 64)}</div>` : '<span class="unknown-q">?</span>';
     return `<div class="analogy">
       <span></span><span class="head">${t().base}</span><span></span><span class="head">${t().end}</span>
-      ${q.rows.map((r, i) => row(i + 1, r.base, r.buttons, drawItem(q, r.end, 64))).join('')}
+      ${q.rows.map((r, i) => row(i + 1, r, drawItem(q, r.end, 64))).join('')}
       <div class="sep"></div>
-      ${row('', q.question.base, q.question.buttons, ending)}
+      ${row('', q.question, ending)}
     </div>`;
   }
 
@@ -403,7 +418,7 @@
       <div class="top"><h1>${T.practiceTitle}</h1><span class="info">${info}</span></div>
       <div class="paper">
         <p class="q">${T.titles[q.kind]}</p>
-        ${q.kind === 'series' ? '' : `<p class="lead">${T.buttonsLead}</p>`}
+        ${q.kind === 'series' ? '' : `<p class="lead">${q.kind === 'dominoes' ? T.dominoLead : T.buttonsLead}</p>`}
         ${stem(q, done)}
         <div class="options">${q.options.map((o, i) =>
           `<${done ? 'div' : 'button'} class="opt ${optClass(i)}" ${done ? '' : `data-action="choose" data-i="${i}"`}>${drawItem(q, o, 72)}${LETTERS[i]}</${done ? 'div' : 'button'}>`).join('')}</div>
