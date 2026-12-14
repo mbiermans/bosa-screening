@@ -3,7 +3,7 @@ const assert = require('assert');
 const { generate, draw, keyOf, CATEGORIES } = require('../knoppen.js');
 
 const RUNS = 400;
-for (const kind of ['buttons', 'letters']) {
+for (const kind of ['buttons', 'letters', 'dice']) {
   for (const level of ['easy', 'medium', 'hard']) {
     const t0 = Date.now();
     for (let n = 0; n < RUNS; n++) {
@@ -21,6 +21,17 @@ for (const kind of ['buttons', 'letters']) {
       }
       assert.strictEqual(key(q.options[q.correct]), key(q.answer));
       assert.notStrictEqual(key(q.answer), key(q.question.base), 'antwoord moet verschillen van de basis');
+
+      if (kind === 'dice') {
+        // 1 tot 3 verschillende dobbelstenen (1–6 ogen) per rij; elke figuur telt 1 tot 3 vormen.
+        for (const r of q.rows) assert.notStrictEqual(key(r.base), key(r.end), 'voorbeeld zonder zichtbare verandering');
+        for (const r of [...q.rows, q.question]) {
+          assert.ok(r.dice.length >= 1 && r.dice.length <= 3, 'aantal dobbelstenen');
+          assert.strictEqual(new Set(r.dice).size, r.dice.length, 'dubbele dobbelsteen in één rij');
+          assert.deepStrictEqual([...r.dice].sort(), r.buttons.map(b => b + 1).sort(), 'ogen horen bij de bewerkingen');
+          assert.ok(r.base.length >= 1 && r.base.length <= 3, 'aantal vormen');
+        }
+      }
 
       // Elke ingedrukte knop in de vraag komt in minstens één voorbeeld voor.
       for (const b of q.question.buttons) assert.ok(q.rows.some(r => r.buttons.includes(b)), 'knop niet te leren uit voorbeelden');

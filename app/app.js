@@ -8,7 +8,7 @@
   const CAT_FR = {
     'Positie': 'Position', 'Vol / leeg': 'Plein / vide', 'Rotatie': 'Rotation', 'Volgorde van vormen': 'Ordre des formes',
     'Kleur': 'Couleur', 'Aantal': 'Nombre', 'Lijnen': 'Lignes', 'Grootte': 'Taille',
-    'Knoppen met figuren': 'Boutons avec figures', 'Knoppen met letters': 'Boutons avec lettres', 'Domino’s': 'Dominos',
+    'Knoppen met figuren': 'Boutons avec figures', 'Knoppen met letters': 'Boutons avec lettres', 'Domino’s': 'Dominos', 'Dobbelstenen': 'Dés',
   };
   const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -24,18 +24,20 @@
         hard: 'Reeksen met drie tot vier regels, meer knoppen tegelijk.',
         mixed: 'Elke vraag een willekeurig niveau.',
       },
-      kinds: { mixed: 'Alles door elkaar', series: 'Reeksen', buttons: 'Knoppen: figuren', letters: 'Knoppen: letters', dominoes: 'Domino’s' },
+      kinds: { mixed: 'Alles door elkaar', series: 'Reeksen', buttons: 'Knoppen: figuren', letters: 'Knoppen: letters', dice: 'Dobbelstenen', dominoes: 'Domino’s' },
       kindInfo: {
         mixed: 'Reeksen en knoppenvragen door elkaar, zoals in de officiële demo.',
         series: 'Welke figuur komt op de plaats van het vraagteken?',
         buttons: 'Elke knop van de paddenstoel doet iets met de figuur. Leid af wat, en pas het toe.',
         letters: 'Elke knop doet iets met de letters. Leid af wat, en pas het toe.',
+        dice: 'Variant met 1 tot 3 dobbelstenen (volgens kandidaten niveau B en C): elk aantal ogen is een vaste bewerking.',
         dominoes: 'Oudere variant (volgens kandidaten vooral niveau A): een domino werkt op een grote en een kleine figuur.',
       },
       titles: {
         series: 'Welke figuur past op de plaats van het vraagteken?',
         buttons: 'Welke figuur past op de plaats van het vraagteken?',
         letters: 'Welke lettercombinatie past op de plaats van het vraagteken?',
+        dice: 'Welke figuur past op de plaats van het vraagteken?',
         dominoes: 'Welke figuur past op de plaats van het vraagteken?',
       },
       intro: 'Twee soorten vragen, naar het voorbeeld van de officiële demo op werkenvoor.be: <b>reeksen</b> (welke figuur volgt?) ' +
@@ -62,6 +64,7 @@
       stop: 'stoppen',
       timeLeft: t => `nog ${t}`,
       buttonsLead: 'Een zwarte knop is ingedrukt. Elke knop voert altijd dezelfde bewerking uit.',
+      diceLead: 'Elke dobbelsteen staat voor een vaste bewerking, bepaald door het aantal ogen. Waar een dobbelsteen staat, maakt niet uit. Een bewerking geldt voor alle figuren.',
       dominoLead: 'De ene helft van de domino werkt op de grote figuur, de andere op de kleine. Elk aantal ogen staat voor een vaste bewerking; een lege helft doet niets.',
       base: 'basis', end: 'eind',
       right: l => `✓ Juist — antwoord ${l}`,
@@ -104,18 +107,20 @@
         hard: 'Séries avec trois à quatre règles, plus de boutons à la fois.',
         mixed: 'Chaque question a un niveau aléatoire.',
       },
-      kinds: { mixed: 'Tout mélangé', series: 'Séries', buttons: 'Boutons : figures', letters: 'Boutons : lettres', dominoes: 'Dominos' },
+      kinds: { mixed: 'Tout mélangé', series: 'Séries', buttons: 'Boutons : figures', letters: 'Boutons : lettres', dice: 'Dés', dominoes: 'Dominos' },
       kindInfo: {
         mixed: 'Séries et questions à boutons mélangées, comme dans la démo officielle.',
         series: 'Quelle figure vient à la place du point d’interrogation ?',
         buttons: 'Chaque bouton du champignon modifie la figure. Déduisez comment, puis appliquez-le.',
         letters: 'Chaque bouton modifie les lettres. Déduisez comment, puis appliquez-le.',
+        dice: 'Variante avec 1 à 3 dés (niveaux B et C selon des candidats) : chaque nombre de points est une opération fixe.',
         dominoes: 'Variante plus ancienne (surtout niveau A selon des candidats) : un domino agit sur une grande et une petite figure.',
       },
       titles: {
         series: 'Quelle figure vient à la place du point d’interrogation ?',
         buttons: 'Quelle figure vient à la place du point d’interrogation ?',
         letters: 'Quelle combinaison de lettres vient à la place du point d’interrogation ?',
+        dice: 'Quelle figure vient à la place du point d’interrogation ?',
         dominoes: 'Quelle figure vient à la place du point d’interrogation ?',
       },
       intro: 'Deux types de questions, sur le modèle de la démo officielle de travaillerpour.be : les <b>séries</b> (quelle figure suit ?) ' +
@@ -142,6 +147,7 @@
       stop: 'arrêter',
       timeLeft: t => `encore ${t}`,
       buttonsLead: 'Un bouton noir est enfoncé. Chaque bouton effectue toujours la même opération.',
+      diceLead: 'Chaque dé correspond à une opération fixe, selon son nombre de points. La place du dé n’a pas d’importance. Une opération s’applique à toutes les figures.',
       dominoLead: 'Une moitié du domino agit sur la grande figure, l’autre sur la petite. Chaque nombre de points correspond à une opération fixe ; une moitié vide ne fait rien.',
       base: 'base', end: 'fin',
       right: l => `✓ Correct — réponse ${l}`,
@@ -210,7 +216,9 @@
 
   function makeQuestion(kind, level) {
     const r = Math.random();
-    const k = kind === 'mixed' ? (r < 0.4 ? 'series' : r < 0.7 ? 'buttons' : r < 0.85 ? 'letters' : 'dominoes') : kind;
+    const k = kind === 'mixed'
+      ? (r < 0.35 ? 'series' : r < 0.6 ? 'buttons' : r < 0.7 ? 'letters' : r < 0.85 ? 'dice' : 'dominoes')
+      : kind;
     if (k === 'series') return Puzzles.generate(level);
     if (k === 'dominoes') return Domino.generate(level);
     return Knoppen.generate(k, level);
@@ -371,7 +379,11 @@
     return Knoppen.draw(q.kind, f, size);
   };
   // Het symbool tussen basis en eind: een paddenstoel met knoppen of een domino.
-  const symbol = (q, row) => (q.kind === 'dominoes' ? Domino.dominoSvg(row.domino) : Knoppen.mushroomSvg(row.buttons));
+  const symbol = (q, row) => {
+    if (q.kind === 'dominoes') return Domino.dominoSvg(row.domino);
+    if (q.kind === 'dice') return Knoppen.diceSvg(row.dice);
+    return Knoppen.mushroomSvg(row.buttons);
+  };
 
   function stem(q, done) {
     if (q.kind === 'series') {
@@ -418,7 +430,7 @@
       <div class="top"><h1>${T.practiceTitle}</h1><span class="info">${info}</span></div>
       <div class="paper">
         <p class="q">${T.titles[q.kind]}</p>
-        ${q.kind === 'series' ? '' : `<p class="lead">${q.kind === 'dominoes' ? T.dominoLead : T.buttonsLead}</p>`}
+        ${q.kind === 'series' ? '' : `<p class="lead">${{ dominoes: T.dominoLead, dice: T.diceLead }[q.kind] || T.buttonsLead}</p>`}
         ${stem(q, done)}
         <div class="options">${q.options.map((o, i) =>
           `<${done ? 'div' : 'button'} class="opt ${optClass(i)}" ${done ? '' : `data-action="choose" data-i="${i}"`}>${drawItem(q, o, 72)}${LETTERS[i]}</${done ? 'div' : 'button'}>`).join('')}</div>

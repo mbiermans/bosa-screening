@@ -11,6 +11,8 @@ in het Nederlands en het Frans.
 - **Reeksen:** vier figuren, welke figuur volgt? (positie, rotatie, vol/leeg, vormen, kleur, aantal, lijnen, grootte)
 - **Knoppen met figuren:** wat doet elke knop van de paddenstoel met een figuur? Naar het voorbeeld van de officiële demo.
 - **Knoppen met letters:** dezelfde opbouw, met bewerkingen op lettercombinaties.
+- **Dobbelstenen:** variant voor niveau B en C volgens kandidaten. In plaats van knoppen staan er 1 tot 3 dobbelstenen;
+  elk aantal ogen is een vaste bewerking (kleur, vorm, lijnen, grootte, volgorde) op een figuur van 1 tot 3 vormen.
 - **Domino's:** een oudere Selor-variant (volgens kandidaten vooral niveau A). Een grote figuur met een kleine erin;
   de ene helft van de domino werkt op de grote figuur, de andere op de kleine, en elk aantal ogen is een vaste bewerking.
 
