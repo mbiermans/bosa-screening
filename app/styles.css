@@ -126,7 +126,7 @@ th { font-weight: 600; color: var(--muted); font-size: 12px; border-top: 0; }
   .analogy .fig, .analogy .mushroom { width: 100%; max-width: 72px; height: auto; }
 }
 @media (max-width: 640px) {
-  .options { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 6px; }
   .opt { padding: 8px 4px; }
   .opt .letters { font-size: 15px; letter-spacing: 1px; }
 }

@@ -10,7 +10,7 @@
     'Kleur': 'Couleur', 'Aantal': 'Nombre', 'Lijnen': 'Lignes', 'Grootte': 'Taille',
     'Knoppen met figuren': 'Boutons avec figures', 'Knoppen met letters': 'Boutons avec lettres', 'Domino’s': 'Dominos', 'Dobbelstenen': 'Dés',
   };
-  const LETTERS = ['A', 'B', 'C', 'D'];
+  const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
   const TEXT = {
     nl: {
@@ -49,7 +49,7 @@
       limitLabel: 'Tijd per vraag',
       unlimited: 'Onbeperkt',
       limitInfo: 'Bij een tijdslimiet telt een vraag zonder antwoord als fout.',
-      keysTip: 'Tip: <kbd>1</kbd>–<kbd>4</kbd> of <kbd>A</kbd>–<kbd>D</kbd> om te kiezen, <kbd>Enter</kbd> voor de volgende vraag.',
+      keysTip: 'Tip: <kbd>1</kbd>–<kbd>5</kbd> of <kbd>A</kbd>–<kbd>E</kbd> om te kiezen, <kbd>Enter</kbd> voor de volgende vraag.',
       start: 'Start oefening →',
       progress: 'Jouw voortgang',
       noProgress: 'Nog geen oefeningen gedaan. Je resultaten worden alleen in deze browser bewaard.',
@@ -65,7 +65,9 @@
       timeLeft: t => `nog ${t}`,
       buttonsLead: 'Een zwarte knop is ingedrukt. Elke knop voert altijd dezelfde bewerking uit.',
       diceLead: 'Elke dobbelsteen staat voor een vaste bewerking, bepaald door het aantal ogen. Waar een dobbelsteen staat, maakt niet uit. Een bewerking geldt voor alle figuren.',
-      dominoLead: 'De ene helft van de domino werkt op de grote figuur, de andere op de kleine. Elk aantal ogen staat voor een vaste bewerking; een lege helft doet niets.',
+      dominoLead: 'De ene helft van de domino werkt op de grote figuur, de andere op de kleine. Elk aantal ogen staat voor een vaste bewerking; een lege helft doet niets. Tip: begin bij de kleine figuur.',
+      screenTask: (t, n) => `basisscherm: vraag ${t} van ${n}`,
+      sameScreen: 'Zelfde basisscherm als de vorige vraag: de sleutel is dezelfde.',
       base: 'basis', end: 'eind',
       right: l => `✓ Juist — antwoord ${l}`,
       timeUp: l => `⏱ De tijd is om — het juiste antwoord is ${l}`,
@@ -132,7 +134,7 @@
       limitLabel: 'Temps par question',
       unlimited: 'Illimité',
       limitInfo: 'Avec une limite de temps, une question sans réponse compte comme fausse.',
-      keysTip: 'Astuce : <kbd>1</kbd>–<kbd>4</kbd> ou <kbd>A</kbd>–<kbd>D</kbd> pour choisir, <kbd>Entrée</kbd> pour la question suivante.',
+      keysTip: 'Astuce : <kbd>1</kbd>–<kbd>5</kbd> ou <kbd>A</kbd>–<kbd>E</kbd> pour choisir, <kbd>Entrée</kbd> pour la question suivante.',
       start: 'Commencer →',
       progress: 'Votre progression',
       noProgress: 'Aucun exercice pour l’instant. Vos résultats sont uniquement enregistrés dans ce navigateur.',
@@ -148,7 +150,9 @@
       timeLeft: t => `encore ${t}`,
       buttonsLead: 'Un bouton noir est enfoncé. Chaque bouton effectue toujours la même opération.',
       diceLead: 'Chaque dé correspond à une opération fixe, selon son nombre de points. La place du dé n’a pas d’importance. Une opération s’applique à toutes les figures.',
-      dominoLead: 'Une moitié du domino agit sur la grande figure, l’autre sur la petite. Chaque nombre de points correspond à une opération fixe ; une moitié vide ne fait rien.',
+      dominoLead: 'Une moitié du domino agit sur la grande figure, l’autre sur la petite. Chaque nombre de points correspond à une opération fixe ; une moitié vide ne fait rien. Astuce : commencez par la petite figure.',
+      screenTask: (t, n) => `écran de base : question ${t} sur ${n}`,
+      sameScreen: 'Même écran de base que la question précédente : la clé est la même.',
       base: 'base', end: 'fin',
       right: l => `✓ Correct — réponse ${l}`,
       timeUp: l => `⏱ Le temps est écoulé — la bonne réponse est ${l}`,
@@ -329,7 +333,10 @@
     const s = session.settings;
     if (session.view + 1 >= s.count) { summary(); return; }
     const level = s.level === 'mixed' ? ['easy', 'medium', 'hard'][Math.floor(Math.random() * 3)] : s.level;
-    const q = makeQuestion(s.kind || 'mixed', level);
+    const prev = session.questions[session.questions.length - 1];
+    const q = prev && prev.kind === 'dominoes' && prev.task < prev.tasks
+      ? Domino.nextTask(prev) // tweede vraag bij hetzelfde basisscherm
+      : makeQuestion(s.kind || 'mixed', level);
     q.shownAt = Date.now();
     session.questions.push(q);
     session.view = session.questions.length - 1;
@@ -413,6 +420,9 @@
     const info = review
       ? T.reviewInfo(n)
       : `${T.questionInfo(n, s.count, score)} · <span class="clock" id="clock"></span> · <button class="link" data-action="stop">${T.stop}</button>`;
+    const screenNote = q.kind === 'dominoes'
+      ? `<p class="lead"><b>${T.screenTask(q.task, q.tasks)}</b>${q.task > 1 ? ` · ${T.sameScreen}` : ''}</p>`
+      : '';
 
     const optClass = i => {
       if (!done) return 'pickable';
@@ -431,6 +441,7 @@
       <div class="paper">
         <p class="q">${T.titles[q.kind]}</p>
         ${q.kind === 'series' ? '' : `<p class="lead">${{ dominoes: T.dominoLead, dice: T.diceLead }[q.kind] || T.buttonsLead}</p>`}
+        ${screenNote}
         ${stem(q, done)}
         <div class="options">${q.options.map((o, i) =>
           `<${done ? 'div' : 'button'} class="opt ${optClass(i)}" ${done ? '' : `data-action="choose" data-i="${i}"`}>${drawItem(q, o, 72)}${LETTERS[i]}</${done ? 'div' : 'button'}>`).join('')}</div>
@@ -571,7 +582,8 @@
     const q = current();
     if (!answered(q)) {
       const k = e.key.toLowerCase();
-      const i = k.length === 1 ? Math.max('1234'.indexOf(k), 'abcd'.indexOf(k)) : -1;
+      const n = q.options.length;
+      const i = k.length === 1 ? Math.max('12345'.slice(0, n).indexOf(k), 'abcde'.slice(0, n).indexOf(k)) : -1;
       if (i >= 0) { e.preventDefault(); choose(i); }
     } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
       e.preventDefault();

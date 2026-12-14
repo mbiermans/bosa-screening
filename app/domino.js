@@ -1,9 +1,11 @@
-// Generator voor dominovragen (oudere Selor-variant, vooral niveau A volgens kandidaten op fora).
-// Een figuur bestaat uit een grote vorm met een kleine vorm erin. Tussen basis en eind staat een
-// domino: de ene helft werkt op de grote figuur, de andere op de kleine. Welke helft op welke
-// figuur werkt, moet je zelf afleiden. Elk aantal ogen staat voor één vaste bewerking; een lege
-// helft doet niets. Elke vraag wordt gecontroleerd: alle verklaringen die met de voorbeelden
-// kloppen, moeten hetzelfde antwoord geven.
+// Generator voor dominovragen (oudere Selor/Hudson-variant, vooral niveau A).
+// Opbouw zoals in de oefenboeken van L. Dubois: een basisscherm met 2 à 3 voorbeeldrijen
+// (basis → domino → eind) en daarna 2 vragen met dezelfde sleutel, elk met 5 antwoorden.
+// Een figuur is een grote vorm met een kleine vorm erin. De ene helft van de domino werkt op
+// de grote figuur, de andere op de kleine; welke helft op welke figuur werkt, moet je afleiden.
+// Elk aantal ogen is één vaste bewerking (vorm, kleur, lijnen, X of +); een lege helft doet niets.
+// Elke vraag wordt gecontroleerd: alle verklaringen die met de voorbeelden kloppen, moeten
+// hetzelfde antwoord geven.
 (function (root) {
   'use strict';
 
@@ -18,31 +20,40 @@
   };
   const list = (items, and) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`);
 
-  const SHAPES = ['cirkel', 'vierkant', 'driehoek'];
-  const SHAPE_NL = { cirkel: 'een cirkel', vierkant: 'een vierkant', driehoek: 'een driehoek' };
-  const SHAPE_FR = { cirkel: 'un cercle', vierkant: 'un carré', driehoek: 'un triangle' };
-  const LINES = ['v', 'h', 'd'];
-  const LINE_NL = { v: 'verticale', h: 'horizontale', d: 'schuine' };
-  const LINE_FR = { v: 'verticale', h: 'horizontale', d: 'oblique' };
-  const toggle = (arr, x) => (arr.includes(x) ? arr.filter(y => y !== x) : [...arr, x].sort());
+  const CAT = 'Domino’s';
+  const TASKS_PER_SCREEN = 2;
+  const OPTION_COUNT = 5;
 
-  // Bewerkingen op één figuur (groot of klein).
+  // ---------- Bewerkingen (één per aantal ogen) ----------
+
+  const toggle = (lines, l) => (lines.includes(l) ? lines.filter(x => x !== l) : [...lines, l].sort());
+  // X en + voegen twee lijnen tegelijk toe, of halen ze weg als ze er allebei al staan.
+  const pair = (lines, two) => (two.every(l => lines.includes(l))
+    ? lines.filter(l => !two.includes(l))
+    : [...new Set([...lines, ...two])].sort());
+  const lineOp = (id, l, nl, fr) => ({ id, group: 'lijn', apply: p => ({ ...p, lines: toggle(p.lines, l) }), desc: { nl, fr } });
+
   const OPS = [
     {
-      id: 'kleur', group: 'kleur', apply: f => ({ ...f, fill: !f.fill }),
-      desc: { nl: 'wisselt de <b>kleur</b> van de figuur (wit ↔ gekleurd)', fr: 'change la <b>couleur</b> de la figure (blanc ↔ coloré)' },
+      id: 'F', group: 'vorm', apply: p => ({ ...p, shape: p.shape === 'vierkant' ? 'cirkel' : 'vierkant' }),
+      desc: { nl: 'verandert de <b>vorm</b> (vierkant ↔ cirkel)', fr: 'change la <b>forme</b> (carré ↔ cercle)' },
     },
-    ...SHAPES.map(s => ({
-      id: `vorm-${s}`, group: 'vorm', apply: f => ({ ...f, shape: s }),
-      desc: { nl: `maakt van de figuur <b>${SHAPE_NL[s]}</b>`, fr: `transforme la figure en <b>${SHAPE_FR[s]}</b>` },
-    })),
-    ...LINES.map(l => ({
-      id: `lijn-${l}`, group: 'lijn', apply: f => ({ ...f, lines: toggle(f.lines, l) }),
-      desc: {
-        nl: `voegt een <b>${LINE_NL[l]} lijn</b> toe aan de figuur, of haalt ze weg als ze er al staat`,
-        fr: `ajoute une <b>ligne ${LINE_FR[l]}</b> à la figure, ou l’enlève si elle y est déjà`,
-      },
-    })),
+    {
+      id: 'C', group: 'kleur', apply: p => ({ ...p, fill: !p.fill }),
+      desc: { nl: 'verandert de <b>kleur</b> (wit ↔ zwart)', fr: 'change la <b>couleur</b> (blanc ↔ noir)' },
+    },
+    lineOp('H', 'h', 'zet een <b>horizontale lijn</b> in de figuur, of haalt ze weg', 'ajoute ou enlève une <b>ligne horizontale</b> dans la figure'),
+    lineOp('V', 'v', 'zet een <b>verticale lijn</b> in de figuur, of haalt ze weg', 'ajoute ou enlève une <b>ligne verticale</b> dans la figure'),
+    lineOp('\\', 'd', 'zet een <b>dalende schuine lijn (\\)</b> in de figuur, of haalt ze weg', 'ajoute ou enlève une <b>oblique descendante (\\)</b> dans la figure'),
+    lineOp('/', 'a', 'zet een <b>stijgende schuine lijn (/)</b> in de figuur, of haalt ze weg', 'ajoute ou enlève une <b>oblique montante (/)</b> dans la figure'),
+    {
+      id: 'X', group: 'lijn', apply: p => ({ ...p, lines: pair(p.lines, ['a', 'd']) }),
+      desc: { nl: 'zet een <b>kruis (X)</b> in de figuur, of haalt het weg', fr: 'ajoute ou enlève une <b>croix (X)</b> dans la figure' },
+    },
+    {
+      id: '+', group: 'lijn', apply: p => ({ ...p, lines: pair(p.lines, ['h', 'v']) }),
+      desc: { nl: 'zet een <b>plusteken (+)</b> in de figuur, of haalt het weg', fr: 'ajoute ou enlève un <b>signe plus (+)</b> dans la figure' },
+    },
   ];
 
   const PARTS = ['outer', 'inner'];
@@ -54,16 +65,30 @@
   const key = f => `${partKey(f.outer)}|${partKey(f.inner)}`;
 
   function randomPart() {
-    return { shape: pick(SHAPES), fill: Math.random() < 0.3, lines: Math.random() < 0.15 ? [pick(LINES)] : [] };
+    return {
+      shape: pick(['vierkant', 'cirkel']),
+      fill: Math.random() < 0.3,
+      lines: Math.random() < 0.25 ? [pick(['h', 'v', 'd', 'a'])] : [],
+    };
   }
   const randomFigure = () => ({ outer: randomPart(), inner: randomPart() });
 
-  // Pas een domino toe. topPart = de figuur waarop de bovenste helft werkt; ops[n] = bewerking van n ogen.
+  // topPart = de figuur waarop de bovenste helft werkt; ops[n] = bewerking van n ogen.
   function applyDomino(fig, domino, topPart, ops) {
     const out = { outer: fig.outer, inner: fig.inner };
     if (domino.top) out[topPart] = ops[domino.top].apply(out[topPart]);
     if (domino.bottom) out[other(topPart)] = ops[domino.bottom].apply(out[other(topPart)]);
     return out;
+  }
+
+  const sameDomino = (a, b) => a.top === b.top && a.bottom === b.bottom;
+
+  function randomDomino(level) {
+    const top = Math.floor(Math.random() * 7);
+    let bottom = Math.floor(Math.random() * 7);
+    while (bottom === top) bottom = Math.floor(Math.random() * 7); // geen dubbele stenen
+    if (level === 'hard' && (!top || !bottom)) return null;
+    return { top, bottom };
   }
 
   // ---------- Controle op één oplossing ----------
@@ -97,50 +122,41 @@
     return nodes <= 100000 && answers.size === 1 && answers.has(key(answer));
   }
 
-  // ---------- Generator ----------
+  // ---------- Basisscherm en vragen ----------
 
-  function randomDomino(allowBlank) {
-    const top = Math.floor(Math.random() * 7);
-    let bottom = Math.floor(Math.random() * 7);
-    while (bottom === top) bottom = Math.floor(Math.random() * 7); // geen dubbele stenen
-    if (!allowBlank && (top === 0 || bottom === 0)) return null;
-    return { top, bottom };
-  }
-
-  function attempt(level) {
+  function makeScreen(level) {
     const ops = Object.fromEntries(shuffle(OPS).slice(0, 6).map((op, i) => [i + 1, op]));
     const topPart = pick(PARTS);
-    const visible = (fig, domino) => {
-      // Elke niet-lege helft moet zichtbaar iets veranderen.
-      const check = (n, part) => !n || partKey(ops[n].apply(fig[part])) !== partKey(fig[part]);
-      return check(domino.top, topPart) && check(domino.bottom, other(topPart));
-    };
-
-    // Makkelijk: voorbeelden met één lege helft. Moeilijk: geen lege helften.
-    const blanks = { easy: true, medium: Math.random() < 0.5, hard: false }[level];
+    const rowCount = level === 'hard' ? pick([2, 3]) : 3;
     const rows = [];
-    for (let i = 0; i < 3; i++) {
-      let domino = randomDomino(true);
+    for (let i = 0; i < rowCount; i++) {
+      let domino = randomDomino(level);
+      if (!domino || (!domino.top && !domino.bottom)) return null;
+      // Makkelijk: in elk voorbeeld werkt maar één helft.
       if (level === 'easy' && domino.top && domino.bottom) domino = pick([{ top: domino.top, bottom: 0 }, { top: 0, bottom: domino.bottom }]);
-      if (!blanks && (!domino.top || !domino.bottom)) return null;
-      if (!domino.top && !domino.bottom) return null;
+      if (rows.some(r => sameDomino(r.domino, domino))) return null;
       const base = randomFigure();
-      if (!visible(base, domino)) return null;
       rows.push({ base, domino, end: applyDomino(base, domino, topPart, ops) });
     }
+    const seen = new Set(rows.flatMap(r => [r.domino.top, r.domino.bottom]).filter(Boolean));
+    if (seen.size < 3) return null;
+    return { level, ops, topPart, rows, seen: [...seen] };
+  }
 
-    const seenPips = new Set(rows.flatMap(r => [r.domino.top, r.domino.bottom]).filter(Boolean));
-    const qDomino = randomDomino(level !== 'hard');
-    if (!qDomino || (!qDomino.top && !qDomino.bottom)) return null;
-    if ([qDomino.top, qDomino.bottom].some(n => n && !seenPips.has(n))) return null;
-    if (rows.some(r => r.domino.top === qDomino.top && r.domino.bottom === qDomino.bottom)) return null;
-    const question = { base: randomFigure(), domino: qDomino };
-    if (!visible(question.base, qDomino)) return null;
-    const answer = applyDomino(question.base, qDomino, topPart, ops);
+  function makeTask(screen, taskNo, avoid) {
+    const { level, ops, topPart, rows, seen } = screen;
+    const pool = level === 'hard' ? seen : [0, ...seen];
+    const top = pick(pool);
+    const bottom = pick(pool.filter(p => p !== top));
+    if (bottom === undefined || (!top && !bottom)) return null;
+    const domino = { top, bottom };
+    if (rows.some(r => sameDomino(r.domino, domino)) || avoid.some(d => sameDomino(d, domino))) return null;
+
+    const question = { base: randomFigure(), domino };
+    const answer = applyDomino(question.base, domino, topPart, ops);
     if (!isUnique(rows, question, answer)) return null;
 
     // Uitlegpunten: eerst welke helft op welke figuur werkt, dan elk aantal ogen in de vraag.
-    const halves = [['top', topPart], ['bottom', other(topPart)]].filter(([h]) => question.domino[h]);
     const rowsWith = n => rows.map((r, i) => (r.domino.top === n || r.domino.bottom === n ? i + 1 : 0)).filter(Boolean);
     const rules = [{
       key: 'helften', cat: CAT, changing: true,
@@ -150,8 +166,9 @@
       },
     }];
     const ruleOf = {};
+    const halves = [['top', topPart], ['bottom', other(topPart)]].filter(([h]) => domino[h]);
     for (const [half] of halves) {
-      const n = question.domino[half];
+      const n = domino[half];
       const nums = rowsWith(n).map(String);
       ruleOf[half] = rules.length;
       rules.push({
@@ -162,35 +179,31 @@
         },
       });
     }
-    const blankHalf = ['top', 'bottom'].find(h => !question.domino[h]);
-    if (blankHalf) {
+    if (!domino.top || !domino.bottom) {
       rules.push({ key: 'leeg', cat: CAT, changing: false, text: { nl: 'Een <b>lege helft</b> doet niets.', fr: 'Une <b>moitié vide</b> ne fait rien.' } });
     }
 
-    // Afleiders: helften omgewisseld, een helft vergeten, of een verwante maar foute bewerking.
+    // Afleiders: helften omgewisseld, een helft vergeten, of een andere bewerking voor een aantal ogen.
     const candidates = { swap: [], mis: [], alt: [] };
-    const swapped = applyDomino(question.base, qDomino, other(topPart), ops);
-    candidates.swap.push({ f: swapped, v: [0] });
+    candidates.swap.push({ f: applyDomino(question.base, domino, other(topPart), ops), v: [0] });
     for (const [half, part] of halves) {
-      const n = question.domino[half];
-      const rest = { ...qDomino, [half]: 0 };
-      candidates.mis.push({ f: applyDomino(question.base, rest, topPart, ops), v: [ruleOf[half]] });
-      for (const alt of OPS.filter(o => o.group === ops[n].group && o.id !== ops[n].id)) {
-        const f = applyDomino(question.base, rest, topPart, ops);
-        candidates.alt.push({ f: { ...f, [part]: alt.apply(f[part]) }, v: [ruleOf[half]] });
+      const rest = applyDomino(question.base, { ...domino, [half]: 0 }, topPart, ops);
+      candidates.mis.push({ f: rest, v: [ruleOf[half]] });
+      for (const alt of OPS.filter(o => o.id !== ops[domino[half]].id)) {
+        candidates.alt.push({ f: { ...rest, [part]: alt.apply(rest[part]) }, v: [ruleOf[half]] });
       }
     }
     Object.keys(candidates).forEach(t => { candidates[t] = shuffle(candidates[t]); });
-    const seen = new Set([key(answer)]);
+    const seenKeys = new Set([key(answer)]);
     const picked = [];
     const types = shuffle(Object.keys(candidates));
-    for (let round = 0; picked.length < 3 && round < 10; round++) {
+    for (let round = 0; picked.length < OPTION_COUNT - 1 && round < 12; round++) {
       for (const t of types) {
         const c = candidates[t].shift();
-        if (c && picked.length < 3 && !seen.has(key(c.f))) { seen.add(key(c.f)); picked.push(c); }
+        if (c && picked.length < OPTION_COUNT - 1 && !seenKeys.has(key(c.f))) { seenKeys.add(key(c.f)); picked.push(c); }
       }
     }
-    if (picked.length < 3) return null;
+    if (picked.length < OPTION_COUNT - 1) return null;
 
     const options = shuffle([{ f: answer, v: [] }, ...picked]);
     const violations = options.map(o => o.v);
@@ -213,46 +226,60 @@
       rules,
       violations,
       elimination,
+      screen,
+      task: taskNo,
+      tasks: TASKS_PER_SCREEN,
     };
   }
 
-  const CAT = 'Domino’s';
-
+  // Nieuwe vraag op een nieuw basisscherm.
   function generate(level = 'medium') {
-    for (let i = 0; i < 3000; i++) {
-      const q = attempt(level);
+    for (let i = 0; i < 5000; i++) {
+      const screen = makeScreen(level);
+      const q = screen && makeTask(screen, 1, []);
       if (q) return q;
     }
     throw new Error('Geen dominovraag gevonden');
   }
 
-  // ---------- Tekenen ----------
-
-  function shapePath(shape, r) {
-    switch (shape) {
-      case 'cirkel': return `<circle cx="40" cy="40" r="${r}"/>`;
-      case 'vierkant': { const s = r * 0.88; return `<rect x="${40 - s}" y="${40 - s}" width="${2 * s}" height="${2 * s}"/>`; }
-      default: return `<path d="M40 ${40 - r} L${40 + r * 0.98} ${40 + r * 0.74} L${40 - r * 0.98} ${40 + r * 0.74} Z"/>`;
+  // Volgende vraag op hetzelfde basisscherm (zelfde sleutel), of een nieuw scherm als dat niet lukt.
+  function nextTask(prev) {
+    for (let i = 0; i < 2000; i++) {
+      const q = makeTask(prev.screen, prev.task + 1, [prev.question.domino]);
+      if (q) return q;
     }
+    return generate(prev.level);
   }
 
-  // De lijnen van de grote figuur liggen naast de kleine figuur, zodat ze nooit samenvallen.
-  const OUTER_LINES = { v: [22, 8, 22, 72], h: [8, 55, 72, 55], d: [8, 38, 38, 8] };
-  const INNER_LINES = { v: [40, 25, 40, 55], h: [25, 40, 55, 40], d: [27, 53, 53, 27] };
+  // ---------- Tekenen ----------
+
+  function shapeEl(shape, size) {
+    return shape === 'cirkel'
+      ? `<circle cx="40" cy="40" r="${size}"/>`
+      : `<rect x="${40 - size}" y="${40 - size}" width="${2 * size}" height="${2 * size}"/>`;
+  }
+
+  const LINE_SEGS = { h: [2, 40, 78, 40], v: [40, 2, 40, 78], d: [2, 2, 78, 78], a: [2, 78, 78, 2] };
   let clipId = 0;
 
+  // Lijnen worden binnen hun eigen figuur getekend, wit op zwart en zwart op wit.
+  // De kleine figuur ligt over de lijnen van de grote, zodat ze nooit samenvallen.
   function draw(f, size = 64) {
-    const line = ([x1, y1, x2, y2], stroke, w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
-    const outer = `<g fill="${f.outer.fill ? '#c4c4c4' : '#fff'}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">${shapePath(f.outer.shape, 27)}</g>` +
-      f.outer.lines.map(l => line(OUTER_LINES[l], 'currentColor', 2.2)).join('');
-    const innerShape = shapePath(f.inner.shape, 12);
-    const clip = `domino-clip-${++clipId}`;
-    const halo = f.inner.fill && f.inner.lines.length
-      ? `<clipPath id="${clip}">${innerShape}</clipPath><g clip-path="url(#${clip})">${f.inner.lines.map(l => line(INNER_LINES[l], '#fff', 6)).join('')}</g>`
-      : '';
-    const inner = `<g fill="${f.inner.fill ? 'currentColor' : '#fff'}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">${innerShape}</g>` +
-      halo + f.inner.lines.map(l => line(INNER_LINES[l], 'currentColor', 2.2)).join('');
-    return `<svg viewBox="0 0 80 80" width="${size}" height="${size}" class="fig" aria-hidden="true">${outer}${inner}</svg>`;
+    const id = ++clipId;
+    const ink = 'currentColor';
+    const outer = shapeEl(f.outer.shape, f.outer.shape === 'cirkel' ? 29 : 26);
+    const inner = shapeEl(f.inner.shape, f.inner.shape === 'cirkel' ? 12 : 11);
+    const lines = (part, color) => part.lines.map(l => {
+      const [x1, y1, x2, y2] = LINE_SEGS[l];
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 80 80" width="${size}" height="${size}" class="fig" aria-hidden="true">
+      <clipPath id="dom-o-${id}">${outer}</clipPath><clipPath id="dom-i-${id}">${inner}</clipPath>
+      <g fill="${f.outer.fill ? ink : '#fff'}" stroke="${ink}" stroke-width="2.2">${outer}</g>
+      <g clip-path="url(#dom-o-${id})">${lines(f.outer, f.outer.fill ? '#fff' : ink)}</g>
+      <g fill="${f.inner.fill ? ink : '#fff'}" stroke="${f.outer.fill && f.inner.fill ? '#fff' : ink}" stroke-width="2">${inner}</g>
+      <g clip-path="url(#dom-i-${id})">${lines(f.inner, f.inner.fill ? '#fff' : ink)}</g>
+    </svg>`;
   }
 
   const PIPS = {
@@ -268,7 +295,7 @@
       ${half(domino.top, 24.5)}${half(domino.bottom, 67.5)}</svg>`;
   }
 
-  const api = { generate, draw, dominoSvg, key, CATEGORIES: [CAT] };
+  const api = { generate, nextTask, draw, dominoSvg, key, CATEGORIES: [CAT] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Domino = api;
 })(this);

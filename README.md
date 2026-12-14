@@ -13,8 +13,10 @@ in het Nederlands en het Frans.
 - **Knoppen met letters:** dezelfde opbouw, met bewerkingen op lettercombinaties.
 - **Dobbelstenen:** variant voor niveau B en C volgens kandidaten. In plaats van knoppen staan er 1 tot 3 dobbelstenen;
   elk aantal ogen is een vaste bewerking (kleur, vorm, lijnen, grootte, volgorde) op een figuur van 1 tot 3 vormen.
-- **Domino's:** een oudere Selor-variant (volgens kandidaten vooral niveau A). Een grote figuur met een kleine erin;
-  de ene helft van de domino werkt op de grote figuur, de andere op de kleine, en elk aantal ogen is een vaste bewerking.
+- **Domino's:** een oudere Selor/Hudson-variant (vooral niveau A), opgebouwd zoals de oefeningen in de boeken van
+  L. Dubois: een basisscherm met 2 à 3 voorbeelden en daarna 2 vragen met dezelfde sleutel, elk met 5 antwoorden.
+  Een grote figuur met een kleine erin; de ene helft van de domino werkt op de grote figuur, de andere op de kleine.
+  Elk aantal ogen is een vaste bewerking: vorm, kleur, horizontale, verticale of schuine lijn, X of +.
 
 Alle vragen worden willekeurig gegenereerd. Na elk antwoord volgt een uitleg met de regels en een strategie om fout
 antwoorden weg te strepen. Resultaten worden alleen in de browser bewaard (localStorage).
